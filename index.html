@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#FAF7F2" id="themeColorMeta" />
+  <title>104 ✦ — ML Engineer Playbook</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- Future Message Reminder Banner -->
+  <div id="futureReminderBanner" class="top-banner banner-future hidden" role="status"></div>
+
+  <!-- 7-Day Backup Reminder Banner -->
+  <div id="backupReminderBanner" class="top-banner banner-backup hidden" role="status">
+    <span>💾 No backup exported in the last 7 days. Export your progress JSON to keep it safe.</span>
+    <div class="banner-actions">
+      <button type="button" class="btn btn-sm btn-primary" id="bannerExportBtn">Export progress</button>
+      <button type="button" class="btn btn-sm btn-ghost" id="bannerDismissBackupBtn">Later</button>
+    </div>
+  </div>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn mobile-menu-btn" id="mobileSidebarToggle" aria-label="Toggle months menu">☰</button>
+      <div class="brand" id="brandHomeBtn" role="button" tabindex="0">
+        <span class="brand-num">104</span>
+        <svg class="brand-star" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2L12 1Z"/>
+        </svg>
+      </div>
+      <span class="topbar-date" id="topbarDateLabel"></span>
+    </div>
+
+    <div class="topbar-center">
+      <div class="score-ring-mini" id="topbarScoreRing" title="Today's habit score">
+        <svg viewBox="0 0 36 36" class="ring-svg">
+          <path class="ring-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+          <path class="ring-fill" id="topbarRingFill" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+        </svg>
+        <span class="ring-text" id="topbarRingText">0/9</span>
+      </div>
+      <div class="save-status" id="saveStatus" aria-live="polite">
+        <span class="save-badge" id="saveBadge">Saved ✓</span>
+        <span class="save-time" id="lastSavedTime">Just now</span>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <button type="button" class="btn btn-sm btn-accent" id="jumpTodayBtn" title="Jump to today">Jump to today</button>
+      <button type="button" class="icon-btn" id="darkModeToggle" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
+      <button type="button" class="btn btn-sm btn-outline hide-mobile" id="topExportBtn">Export</button>
+      <button type="button" class="btn btn-sm btn-outline hide-mobile" id="topImportBtn">Import</button>
+      <button type="button" class="icon-btn hide-mobile" id="topSettingsBtn" aria-label="Settings" title="Settings">⚙️</button>
+    </div>
+  </header>
+
+  <!-- Primary Navigation Tabs -->
+  <nav class="main-nav" aria-label="Primary sections">
+    <button type="button" class="nav-tab active" data-tab="today">🏠 Today</button>
+    <button type="button" class="nav-tab" data-tab="weekly">📅 Weekly</button>
+    <button type="button" class="nav-tab" data-tab="monthly">🗓️ Monthly</button>
+    <button type="button" class="nav-tab" data-tab="dashboard">📊 Dashboard</button>
+    <button type="button" class="nav-tab" data-tab="trackers">🎯 Trackers</button>
+    <button type="button" class="nav-tab" data-tab="notes">✎ Notes</button>
+    <button type="button" class="nav-tab" data-tab="settings">⚙️ Settings</button>
+  </nav>
+
+  <!-- Main Workspace -->
+  <div class="app-shell">
+    <!-- Left Sidebar / Mobile Drawer -->
+    <div class="sidebar-backdrop hidden" id="sidebarBackdrop"></div>
+    <aside class="sidebar" id="monthSidebar" aria-label="Months timeline">
+      <div class="sidebar-header">
+        <h2 class="sidebar-title">32 MONTHS</h2>
+        <button type="button" class="icon-btn mobile-only" id="closeSidebarBtn" aria-label="Close menu">✕</button>
+      </div>
+      <div class="sidebar-quick">
+        <button type="button" class="btn btn-sm btn-primary full-width" id="sidebarJumpTodayBtn">Jump to today</button>
+      </div>
+      <ul class="month-list" id="monthList"></ul>
+    </aside>
+
+    <!-- Dynamic Content Area -->
+    <main class="main-content" id="mainContent" tabindex="-1"></main>
+  </div>
+
+  <!-- Floating Quick Note Button -->
+  <button type="button" class="fab-note" id="fabQuickNote" aria-label="Quick capture note" title="Quick capture note">
+    <span>✎ Note</span>
+  </button>
+
+  <!-- Quick Note Modal -->
+  <div class="modal-overlay hidden" id="quickNoteModal" role="dialog" aria-modal="true" aria-labelledby="quickNoteModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="quickNoteModalTitle">QUICK NOTE CAPTURE</h3>
+        <button type="button" class="icon-btn" id="closeQuickNoteModal" aria-label="Close modal">✕</button>
+      </div>
+      <form id="quickNoteForm" class="modal-body">
+        <label class="field-label">Title
+          <input type="text" id="qnTitle" class="input" placeholder="e.g. Backprop gradient insight" required />
+        </label>
+        <div class="field-row">
+          <label class="field-label">Tag
+            <select id="qnTag" class="input">
+              <option value="Reflection">Reflection</option>
+              <option value="Reminder">Reminder</option>
+              <option value="Goal">Goal</option>
+              <option value="Mistake log">Mistake log</option>
+              <option value="Idea">Idea</option>
+            </select>
+          </label>
+          <label class="field-label">Attach to week (optional)
+            <select id="qnWeekId" class="input"></select>
+          </label>
+        </div>
+        <label class="field-label">Message to future me — Remind me on (optional)
+          <input type="date" id="qnRemindOn" class="input" />
+        </label>
+        <label class="field-label">Note
+          <textarea id="qnText" class="textarea" rows="4" placeholder="Write your thought, mistake, or reminder... (draft autosaves)" required></textarea>
+        </label>
+        <div class="modal-footer">
+          <span class="draft-hint" id="qnDraftHint">Draft autosaved</span>
+          <div class="btn-group">
+            <button type="button" class="btn btn-ghost" id="cancelQuickNoteBtn">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save note</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Import Progress Modal -->
+  <div class="modal-overlay hidden" id="importModal" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="importModalTitle">IMPORT PROGRESS</h3>
+        <button type="button" class="icon-btn" id="closeImportModal" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted-text">Select a <code>progress-104.json</code> file or load directly from <code>./data/progress.json</code> in your repository.</p>
+        <label class="field-label">Choose JSON file
+          <input type="file" id="importFileInput" accept=".json,application/json" class="input" />
+        </label>
+        <div class="radio-group">
+          <label class="radio-card">
+            <input type="radio" name="importMode" value="merge" checked />
+            <div>
+              <strong>Merge</strong>
+              <small>Keep existing entries and combine with imported data.</small>
+            </div>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="importMode" value="replace" />
+            <div>
+              <strong>Replace</strong>
+              <small>Overwrite all local progress with the imported file.</small>
+            </div>
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="loadRepoJsonBtn">Load from repo file</button>
+          <div class="btn-group">
+            <button type="button" class="btn btn-ghost" id="cancelImportBtn">Cancel</button>
+            <button type="button" class="btn btn-primary" id="confirmImportBtn">Import JSON</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

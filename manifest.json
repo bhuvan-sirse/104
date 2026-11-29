@@ -1,0 +1,21 @@
+{
+  "name": "104 ✦ ML Engineer Playbook",
+  "short_name": "104 ✦",
+  "description": "Personal 128-week ML Engineer daily, weekly, and monthly progress tracker.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FAF7F2",
+  "theme_color": "#FAF7F2",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23FAF7F2'/%3E%3Ctext x='96' y='112' font-family='sans-serif' font-weight='900' font-size='56' text-anchor='middle' fill='%232E2A27'%3E104%3C/text%3E%3Cpath d='M96 24L101 39L116 44L101 49L96 64L91 49L76 44L91 39Z' fill='%235B4B8A'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23FAF7F2'/%3E%3Ctext x='256' y='296' font-family='sans-serif' font-weight='900' font-size='148' text-anchor='middle' fill='%232E2A27'%3E104%3C/text%3E%3Cpath d='M256 64L270 104L310 118L270 132L256 172L242 132L202 118L242 104Z' fill='%235B4B8A'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}
